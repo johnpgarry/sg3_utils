@@ -240,8 +240,13 @@ check_file_type(int dev_fd, struct stat * dev_statp, bool * is_bsg_p,
                 }
             }
         } else if (S_ISBLK(dev_statp->st_mode)) {
+            char *device_name = "scsi name bodge";
+            int is_mpath_scsi = device_name && strstr(device_name, "scsi");
+            if (verbose)
+                pr2ws("%s3 S_ISBLK BLOCK_EXT_MAJOR=%d grace device_name=%s is_mpath_scsi=%d\n",
+                    __func__, BLOCK_EXT_MAJOR, device_name, is_mpath_scsi);
             is_block = true;
-            if (BLOCK_EXT_MAJOR == major_num) {
+            if (BLOCK_EXT_MAJOR == major_num && !is_mpath_scsi) {
                 is_nvme = true;
                 nsid = ioctl(dev_fd, NVME_IOCTL_ID, NULL);
                 if (SG_NVME_BROADCAST_NSID == nsid) {  /* means ioctl error */
